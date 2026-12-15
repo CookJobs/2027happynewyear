@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2027 新年祝福语</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+body {
+  background: radial-gradient(ellipse at 50% 20%, #2a1f4a 0%, #141033 50%, #07061c 100%);
+  font-family: -apple-system, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  color: #fff;
+  position: relative;
+}
+#stars { position: absolute; inset: 0; z-index: 0; }
+.wrap {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+}
+.sub { font-size: clamp(12px, 1.8vw, 16px); letter-spacing: .5em; color: #a99ad8; margin-bottom: 14px; }
+.title {
+  font-size: clamp(38px, 8vw, 88px);
+  font-weight: 800;
+  background: linear-gradient(135deg, #fff 0%, #ffd76e 50%, #ff9a5c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: 0 0 50px rgba(255,190,100,.3);
+  margin-bottom: 38px;
+}
+.wishes { max-width: 720px; }
+.wishes p {
+  font-size: clamp(16px, 2.4vw, 24px);
+  line-height: 2;
+  color: #f0e9ff;
+  letter-spacing: .08em;
+  opacity: 0;
+  animation: rise .9s ease forwards;
+}
+.wishes p:nth-child(1) { animation-delay: .2s; }
+.wishes p:nth-child(2) { animation-delay: .6s; }
+.wishes p:nth-child(3) { animation-delay: 1.0s; }
+.wishes p:nth-child(4) { animation-delay: 1.5s; }
+.wishes p:nth-child(5) { animation-delay: 2.0s; }
+.wishes p:nth-child(6) { animation-delay: 2.5s; }
+.wishes .accent { color: #ffd76e; font-weight: 700; }
+.sign { margin-top: 30px; font-size: clamp(12px, 1.6vw, 15px); color: #a99ad8; letter-spacing: .15em; opacity: 0; animation: rise .9s ease 3s forwards; }
+.btn {
+  margin-top: 36px;
+  display: inline-block;
+  padding: 13px 36px;
+  font-size: clamp(13px, 1.6vw, 16px);
+  letter-spacing: .2em;
+  color: #ffe6b0;
+  text-decoration: none;
+  border: 1px solid rgba(255,214,142,.5);
+  border-radius: 999px;
+  background: rgba(255,214,142,.08);
+  transition: all .3s ease;
+  opacity: 0;
+  animation: rise .9s ease 3.4s forwards;
+}
+.btn:hover { background: rgba(255,214,142,.2); box-shadow: 0 6px 30px rgba(255,190,100,.35); transform: translateY(-2px); }
+@keyframes rise { 0% { opacity: 0; transform: translateY(24px); } 100% { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div class="wrap">
+  <div class="sub">NEW YEAR WISHES</div>
+  <div class="title">新年祝福</div>
+  <div class="wishes">
+    <p>愿新年的第一缕光，照亮你所有的期许。</p>
+    <p>愿这一年的每一天，都有温柔与惊喜相伴。</p>
+    <p>过往皆为序章，未来皆可期待。</p>
+    <p>祝你 <span class="accent">平安喜乐，顺遂无忧</span>，</p>
+    <p>所得皆所愿，所行皆坦途。</p>
+    <p class="accent">2027，新年快乐！</p>
+  </div>
+  <div class="sign">—— 愿你被这个世界温柔以待</div>
+  <a class="btn" href="yanhua.html">返回烟花</a>
+</div>
+
+<script>
+(function(){
+  const c = document.getElementById('stars');
+  const ctx = c.getContext('2d');
+  let w, h, stars = [];
+  function resize(){ w = c.width = window.innerWidth; h = c.height = window.innerHeight; }
+  function init(){
+    resize();
+    stars = [];
+    const n = Math.floor(w * h / 9000);
+    for(let i = 0; i < n; i++){
+      stars.push({
+        x: Math.random() * w, y: Math.random() * h,
+        r: Math.random() * 1.6 + 0.2, a: Math.random(),
+        da: (Math.random() - 0.5) * 0.02, vy: Math.random() * 0.15 + 0.02
+      });
+    }
+  }
+  function draw(){
+    ctx.clearRect(0, 0, w, h);
+    stars.forEach(s => {
+      s.a += s.da;
+      if(s.a <= 0 || s.a >= 1) s.da *= -1;
+      s.y -= s.vy;
+      if(s.y < 0) s.y = h;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(200,190,255,${s.a})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize', init);
+  init();
+  draw();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2027 新年倒计时</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+body {
+  background: radial-gradient(ellipse at 50% 20%, #1b2a4a 0%, #0d1330 50%, #050818 100%);
+  font-family: -apple-system, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+#stars { position: absolute; inset: 0; z-index: 0; }
+.wrap { position: relative; z-index: 1; text-align: center; padding: 20px; }
+.subtitle {
+  font-size: clamp(13px, 2vw, 20px);
+  letter-spacing: .5em;
+  color: #8fa8d8;
+  margin-bottom: 18px;
+}
+.title {
+  font-size: clamp(36px, 7vw, 80px);
+  font-weight: 800;
+  background: linear-gradient(135deg, #fff 0%, #ffd76e 50%, #ff9a5c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: 0 0 40px rgba(255,190,100,.25);
+  margin-bottom: 8px;
+}
+.desc { color: #a8b8d8; font-size: clamp(13px, 1.8vw, 16px); margin-bottom: 40px; letter-spacing: .1em; }
+.cards { display: flex; gap: clamp(8px, 2vw, 24px); justify-content: center; align-items: stretch; }
+.card {
+  background: rgba(255,255,255,.05);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 18px;
+  padding: clamp(18px, 3vw, 30px) clamp(12px, 2.5vw, 28px);
+  min-width: clamp(72px, 13vw, 140px);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 32px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.1);
+}
+.num {
+  font-size: clamp(40px, 8vw, 84px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  background: linear-gradient(180deg, #fff, #bcd4ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.card .label {
+  display: block;
+  margin-top: 12px;
+  font-size: clamp(12px, 1.6vw, 15px);
+  color: #8fa8d8;
+  letter-spacing: .2em;
+}
+.colon { font-size: clamp(28px, 5vw, 60px); color: #5a6f9e; align-self: center; margin: 0 -4px; }
+.footer { margin-top: 44px; color: #5a6f9e; font-size: 13px; letter-spacing: .1em; }
+.pulse { animation: pulse .5s ease; }
+@keyframes pulse { 0%{ transform: scale(1.2); filter: brightness(1.6);} 100%{ transform: scale(1); filter: brightness(1);} }
+@media (max-width: 480px){ .colon{ display:none; } }
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div class="wrap">
+  <div class="subtitle">NEW YEAR COUNTDOWN</div>
+  <div class="title">距离 2027 年</div>
+  <div class="desc">还有</div>
+  <div class="cards" id="cards">
+    <div class="card"><div class="num" id="d">00</div><span class="label">天</span></div>
+    <div class="colon">:</div>
+    <div class="card"><div class="num" id="h">00</div><span class="label">时</span></div>
+    <div class="colon">:</div>
+    <div class="card"><div class="num" id="m">00</div><span class="label">分</span></div>
+    <div class="colon">:</div>
+    <div class="card"><div class="num" id="s">00</div><span class="label">秒</span></div>
+  </div>
+  <div class="footer" id="footer">目标：2027年1月1日 00:00:00（北京时间）</div>
+</div>
+
+<script>
+(function(){
+  const c = document.getElementById('stars');
+  const ctx = c.getContext('2d');
+  let w, h, stars = [];
+  function resize(){ w = c.width = window.innerWidth; h = c.height = window.innerHeight; }
+  function init(){
+    resize();
+    stars = [];
+    const n = Math.floor(w * h / 9000);
+    for(let i = 0; i < n; i++){
+      stars.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: Math.random() * 1.6 + 0.2,
+        a: Math.random(),
+        da: (Math.random() - 0.5) * 0.02,
+        vy: Math.random() * 0.15 + 0.02
+      });
+    }
+  }
+  function draw(){
+    ctx.clearRect(0, 0, w, h);
+    stars.forEach(s => {
+      s.a += s.da;
+      if(s.a <= 0 || s.a >= 1) s.da *= -1;
+      s.y -= s.vy;
+      if(s.y < 0) s.y = h;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(180,205,255,${s.a})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize', init);
+  init();
+  draw();
+})();
+
+(function(){
+  const isTest = new URLSearchParams(location.search).has('test');
+  const target = isTest ? Date.now() + 8000 : new Date('2027-01-01T00:00:00+08:00').getTime();
+  const el = {
+    d: document.getElementById('d'), h: document.getElementById('h'),
+    m: document.getElementById('m'), s: document.getElementById('s')
+  };
+  const cards = document.getElementById('cards');
+  const footer = document.getElementById('footer');
+  const prev = {};
+  const pad = n => String(n).padStart(2, '0');
+  function set(id, val){
+    if(prev[id] !== val){
+      el[id].textContent = val;
+      el[id].classList.remove('pulse');
+      void el[id].offsetWidth;
+      el[id].classList.add('pulse');
+      prev[id] = val;
+    }
+  }
+  function tick(){
+    const diff = target - Date.now();
+    if(diff <= 0){
+      window.location.href = 'yanhua.html';
+      return;
+    }
+    set('d', pad(Math.floor(diff / 86400000)));
+    set('h', pad(Math.floor(diff % 86400000 / 3600000)));
+    set('m', pad(Math.floor(diff % 3600000 / 60000)));
+    set('s', pad(Math.floor(diff % 60000 / 1000)));
+  }
+  tick();
+  setInterval(tick, 1000);
+})();
+</script>
+</body>
+</html>
